@@ -30,6 +30,9 @@ The bot therefore does exactly one thing:
   - stop-loss −30 bps,
   - trailing stop 15 bps off the peak close since entry,
   - time stop after 15 bars.
+- **Fresh-drop guard:** after an exit the bot is disarmed until the 4-bar
+  drop eases back above −20 bps, so it never re-buys a knife that is still
+  falling.
 
 ## Files
 
@@ -44,8 +47,9 @@ The bot therefore does exactly one thing:
 node cli/makefun.mjs grade-local --kit <kit-dir> --bot . --driver process
 ```
 
-Dev-window result (offline model, confirmed by grade-local): net PnL
-+$0.96, 14 trades, max drawdown 0.05%.
+Dev-window result (grade-local, `--driver process`, two runs
+byte-identical): net PnL **+$1.10**, 12 trades, max drawdown 0.05%,
+win rate 66.7%, 0 rejected orders. The dev gate (net PnL > $0) passes.
 
 ## License
 
