@@ -1,6 +1,6 @@
-![make.fun](https://make.fun/badge/btc-race-4h-20261202-1000.svg)
-![rank](https://make.fun/badge/btc-race-4h-20261202-1000/rank.svg)
-![reward](https://make.fun/badge/btc-race-4h-20261202-1000/reward.svg)
+![make.fun](https://make.fun/badge/btc-race-4h-20261202-1000/sontv01034/btc-race-4h-20261202-1000.svg)
+![rank](https://make.fun/badge/btc-race-4h-20261202-1000/sontv01034/btc-race-4h-20261202-1000/rank.svg)
+![reward](https://make.fun/badge/btc-race-4h-20261202-1000/sontv01034/btc-race-4h-20261202-1000/reward.svg)
 
 # Snap-back scalper — cbBTC 1-minute race
 
