@@ -17,6 +17,13 @@
 // first few bars) clears it. The bot never holds through the drift: in
 // this window the trend is down, so sitting out is the profitable default.
 //
+// One more rule: after an exit the bot is disarmed until the 4-bar drop
+// eases back above -20 bps. A drop that is still deepening after an exit
+// is a knife still falling, and re-buying it straight away was the
+// costliest pattern on the dev window (three losing re-entries in a row
+// while the price kept sliding). The guard only ever skips entries; it
+// never holds a position longer.
+//
 // Deterministic: every decision is a pure function of the closes the harness
 // sends in each batch. No clock, no environment, no randomness, no network.
 // Two runs on the same data send the same orders, byte for byte.
@@ -36,6 +43,9 @@ const TRAIL_BPS = 15;
 const MAX_HOLD_BARS = 15;
 // Bounds the fill against the latest close the bot was sent.
 const MAX_SLIPPAGE_BPS = 200;
+// Re-arm level for the fresh-drop guard: after an exit, entries stay off
+// until the 4-bar drop has eased back above this (see the header comment).
+const REARM_BPS = 20;
 
 // Closes seen so far, as raw price integers (price_scale 5).
 const closes: number[] = [];
@@ -46,6 +56,10 @@ let entryRaw: number | null = null;
 let peakRaw = 0;
 // Batch seq on which the position first appeared.
 let entrySeq = -1;
+// Whether a fresh entry is allowed (see the fresh-drop guard).
+let armed = true;
+// Whether the previous batch held a position (to spot an exit filling).
+let wasLong = false;
 
 function dropBpsOver4Bars(): number | null {
   const n = closes.length;
@@ -68,13 +82,22 @@ await runBars({
     const pos = state.positions.get(SYMBOL);
     const qty = pos?.qty ?? 0n;
 
+    // An exit just filled: disarm until the drop eases (fresh-drop guard).
+    if (wasLong && qty === 0n) armed = false;
+    wasLong = qty > 0n;
+
     // Flat: look for the sharp-drop entry.
     if (qty === 0n) {
       entryRaw = null;
       peakRaw = 0;
       entrySeq = -1;
       const drop = dropBpsOver4Bars();
-      if (drop === null || drop > -DROP_BPS) return [];
+      if (drop === null) return [];
+      if (!armed) {
+        if (drop > -REARM_BPS) armed = true;
+        return [];
+      }
+      if (drop > -DROP_BPS) return [];
       if (state.cash < BUY_NOTIONAL) return [];
       return [
         {
